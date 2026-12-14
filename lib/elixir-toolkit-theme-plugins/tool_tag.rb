@@ -15,14 +15,15 @@ module Jekyll
             end
 
             def load_tools
-                @tools = YAML.load(File.read(TOOLS_PATH))
+                @tools = Jekyll::Ett::SiteIndex.tools || YAML.load(File.read(TOOLS_PATH))
             end
 
             # --- class-level accessor used by both tag and filters ---
             def self.instances_index
-                @@instances_by_tool ||= build_instances_index
+                Jekyll::Ett::SiteIndex.instances || (@@instances_by_tool ||= build_instances_index)
             end
 
+            # Fallback when no site index was built (tag used outside a Jekyll build)
             def self.build_instances_index
                 instances_by_tool = Hash.new { |h, k| h[k] = [] }
 
@@ -142,7 +143,7 @@ module Jekyll
                 dd_id = "instances-dd-#{tool_id}-#{object_id}"
 
                 items = instances.map do |inst|
-                    href = inst["url"] || resolve_page_url(inst["page_path"], site) || "#"
+                    href = inst["url"] || inst["page_url"] || resolve_page_url(inst["page_path"], site) || "#"
                     country_code = inst["country_code"].to_s.strip.downcase
                     flag = country_code.empty? ? "" : "<span class='fi fi-#{html_attr(country_code)} ms-2 shadow-sm'></span>"
                     name = html_escape(inst["name"])

@@ -8,14 +8,14 @@ module Jekyll
                 return [] if data.nil?
                 return data unless data.is_a?(Array)
 
-                load_page_data
+                related_pages = Jekyll::Ett::SiteIndex.related_pages || load_page_data
                 instances_index = Jekyll::Ett::ToolTag.instances_index
 
                 data.each do |tool|
                     next unless tool.is_a?(Hash)
 
-                    if tool["id"] && @related_pages[tool["id"]]
-                        tool["related_pages"] = @related_pages[tool["id"]].to_a
+                    if tool["id"] && related_pages[tool["id"]]
+                        tool["related_pages"] = related_pages[tool["id"]].to_a
                     end
 
                     if tool["id"] && instances_index[tool["id"]]
@@ -28,6 +28,7 @@ module Jekyll
 
             private
 
+            # Fallback when no site index was built (filter used outside a Jekyll build)
             def load_page_data
                 @related_pages = {}
                 pages_path = File.join(Dir.pwd, "**", "*.md")
@@ -44,6 +45,7 @@ module Jekyll
                         @related_pages[m].add(page_id)
                     end
                 end
+                @related_pages
             end
         end
     end
